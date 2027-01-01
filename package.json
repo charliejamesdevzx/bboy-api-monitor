@@ -1,6 +1,6 @@
 {
   "name": "bboy-api-monitor",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Check the health and response time of API endpoints you are authorized to monitor, with SSRF safeguards.",
   "keywords": [
     "monitoring",

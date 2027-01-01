@@ -9,7 +9,7 @@ Only monitor endpoints that you own or are authorised to monitor. Every host mus
 Requires Node.js 22 or later.
 
 ```bash
-npm install --global github:charliejamesdevzx/bboy-api-monitor#v1.0.0
+npm install --global github:charliejamesdevzx/bboy-api-monitor#v1.0.1
 ```
 
 ## Command line
