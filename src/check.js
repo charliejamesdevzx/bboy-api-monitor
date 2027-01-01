@@ -120,6 +120,17 @@ function send(endpoint, addresses, signal, mark) {
       socket.once('secureConnect', () => mark('tlsMs'));
     });
     request.on('error', reject);
+    // Without this, Node drops the connection and the request never settles, even on a timeout.
+    request.on('upgrade', (response, socket) => {
+      mark('firstByteMs');
+      socket.destroy();
+      resolve({
+        status: response.statusCode ?? 0,
+        headers: response.headers,
+        body: Buffer.alloc(0),
+        truncated: false,
+      });
+    });
     request.on('response', (response) => {
       mark('firstByteMs');
       /** @type {Buffer[]} */

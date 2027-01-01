@@ -14,6 +14,8 @@ const listener = (request, response) => {
     response.writeHead(302, { location: `/ok?token=${SECRET}` }).end();
   } else if (pathname === '/metadata') {
     response.writeHead(302, { location: 'http://169.254.169.254/latest' }).end();
+  } else if (pathname === '/upgrade') {
+    response.writeHead(101, { connection: 'Upgrade', upgrade: 'websocket' }).end();
   } else if (pathname === '/big') response.end('x'.repeat(200_000));
   else if (pathname === '/gzip') response.writeHead(200, { 'content-encoding': 'gzip' }).end('?');
   else if (pathname === '/cut') {
@@ -162,6 +164,13 @@ test('reports redirects without following them', async () => {
   assert.equal(metadata.healthy, true);
   assert.equal(metadata.redirect, 'http://169.254.169.254/latest');
   assert.equal(requests.length, before + 2);
+});
+
+test('reports a server that switches protocols', { timeout: 5000 }, async () => {
+  const result = await check({ ...at('/upgrade'), timeoutMs: 1000 });
+  assert.equal(result.status, 101);
+  assert.deepEqual(result.problems, ['expected status 2xx, got 101']);
+  assert.ok(result.timings.firstByteMs !== undefined);
 });
 
 test('the timeout covers lookup, waiting and a body that never ends', async () => {
