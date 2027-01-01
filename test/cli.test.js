@@ -162,3 +162,14 @@ test('rejects unclear usage', async () => {
   }
   assert.equal((await start(['--help']).done).status, 0);
 });
+
+test('rejects a config that is not UTF-8 instead of changing its text', async () => {
+  const path = join(dir, 'latin1.json');
+  const config = JSON.stringify(configFor('/up', { name: 'caf\u00e9' }));
+  writeFileSync(path, Buffer.from(config, 'latin1'));
+  const { status, stdout, stderr } = await start(['check', path]).done;
+  assert.equal(status, 2);
+  assert.equal(stdout, '');
+  assert.equal(stderr, 'Error: Config is not valid UTF-8\n');
+  assert.equal((await start(['check', file('bom.json', `\ufeff${config}`)]).done).status, 0);
+});

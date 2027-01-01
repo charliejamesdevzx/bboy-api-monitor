@@ -39,7 +39,11 @@ async function read(path) {
     throw new ConfigError(`Cannot read the config file (${code})`);
   }
   if (size > MAX_CONFIG_BYTES) throw new ConfigError('Config is too large');
-  return Buffer.concat(chunks).toString('utf8');
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks));
+  } catch {
+    throw new ConfigError('Config is not valid UTF-8');
+  }
 }
 
 /** @param {import('../src/index.js').Round} round @param {boolean} json */
